@@ -1,153 +1,105 @@
-voice_to_chat/
-├── domain/                          # 🧠 Домен (бизнес-логика)
-│   ├── entities/
-│   │   ├── __init__.py
-│   │   ├── transcription.py         # TranscriptionResult
-│   │   └── audio.py                 # AudioBuffer
-│   ├── value_objects/
-│   │   ├── __init__.py
-│   │   ├── language.py              # Language (ru, en)
-│   │   └── hotkey.py                # Hotkey
-│   ├── services/
-│   │   ├── __init__.py
-│   │   ├── text_processor.py        # Обработка текста (Chain of Responsibility)
-│   │   └── spell_checker.py         # Интерфейс + реализация
-│   ├── events/
-│   │   ├── __init__.py
-│   │   └── events.py                # Domain Events
-│   └── ports/                       # 🔌 Абстрактные интерфейсы
-│       ├── __init__.py
-│       ├── transcriber_port.py
-│       ├── vad_port.py
-│       ├── spell_checker_port.py
-│       ├── text_injector_port.py
-│       ├── config_port.py
-│       ├── metrics_port.py
-│       └── notification_port.py
-│
-├── application/                     # 🎯 Use Cases
-│   ├── __init__.py
-│   ├── use_cases/
-│   │   ├── __init__.py
-│   │   ├── record_audio.py
-│   │   ├── transcribe.py
-│   │   ├── process_text.py
-│   │   └── inject_text.py
-│   └── services/
-│       ├── __init__.py
-│       └── app_service.py           # Оркестрация
-│
-├── infrastructure/                  # 🔧 Инфраструктура
-│   ├── adapters/
-│   │   ├── __init__.py
-│   │   ├── whisper_adapter.py
-│   │   ├── silero_vad_adapter.py
-│   │   ├── language_tool_adapter.py
-│   │   ├── clipboard_adapter.py
-│   │   ├── keyboard_adapter.py
-│   │   ├── sound_adapter.py
-│   │   └── visual_adapter.py
-│   ├── persistence/
-│   │   ├── __init__.py
-│   │   ├── config_loader.py
-│   │   ├── metrics_store.py
-│   │   └── cache.py
-│   └── plugins/
-│       ├── __init__.py
-│       ├── base.py
-│       └── manager.py
-│
-├── core/                            # ⚙️ Ядро (оркестрация)
-│   ├── __init__.py
-│   ├── app.py                       # Application root
-│   └── di_container.py              # Dependency Injection
-│
-├── tests/                           # 🧪 Тесты
-│   ├── conftest.py
-│   ├── unit/
-│   │   ├── domain/
-│   │   ├── application/
-│   │   └── infrastructure/
-│   ├── integration/
-│   └── e2e/
-│
-├── main.py                          # Точка входа
-├── settings.yaml
-├── requirements.txt
-├── ARCHITECTURE.md
-└── README.md
+# Архитектура speech-to-text
 
+Приложение построено по принципам Clean Architecture и использует интерфейсы (ports) для изоляции доменной логики от конкретных библиотек и ОС.
 
-# 🏛 Архитектура VoiceToChat
+## Слои приложения
 
-## Принципы
-- **Clean Architecture** — 4 слоя с зависимостями внутрь
-- **Ports & Adapters** — домен изолирован от инфраструктуры
-- **Dependency Injection** — все зависимости инжектируются через DI-контейнер
-- **Single Responsibility** — каждый класс делает одну вещь
-- **Use Cases** — бизнес-логика инкапсулирована в use cases
+```mermaid
+flowchart TB
+    UI["Presentation<br/>PyQt6, tray, overlays"]
+    CORE["Core<br/>application root, DI, recording modes"]
+    APP["Application<br/>use cases, orchestration"]
+    DOMAIN["Domain<br/>entities, value objects, ports, events"]
+    INFRA["Infrastructure<br/>Whisper, Silero, LanguageTool,<br/>clipboard, keyboard, persistence"]
 
-## Слои
+    UI --> CORE
+    UI --> APP
+    CORE --> APP
+    CORE --> INFRA
+    APP --> DOMAIN
+    INFRA --> DOMAIN
+```
 
-### 1. Domain (Домен) — `domain/`
-Чистая бизнес-логика, **БЕЗ внешних зависимостей**.
-- `entities/` — сущности (TranscriptionResult, AudioBuffer)
-- `value_objects/` — неизменяемые объекты (Language, Hotkey)
-- `services/` — доменные сервисы
-- `ports/` — **абстрактные интерфейсы** (TranscriberPort, SpellCheckerPort)
-- `events/` — доменные события
+Зависимости основного потока направлены внутрь к доменному слою:
 
-### 2. Application (Приложения) — `application/`
-Use cases, оркестрация бизнес-логики.
-- `use_cases/` — сценарии использования (TranscribeUseCase, ProcessTextUseCase)
-- `services/` — аппликейшен-сервисы (AppService)
+```mermaid
+flowchart LR
+    UI["Presentation"] --> APP["Application"]
+    CORE["Core"] --> APP
+    CORE --> INFRA["Infrastructure"]
+    APP --> DOMAIN["Domain"]
+    INFRA --> DOMAIN
+```
 
-### 3. Infrastructure (Инфраструктура) — `infrastructure/`
-Внешние зависимости: Whisper, Silero, LanguageTool.
-- `adapters/` — адаптеры к внешним системам (WhisperAdapter, ClipboardAdapter)
-- `persistence/` — работа с файлами/БД (ConfigLoader, MetricsStore)
-- `plugins/` — система плагинов
+## Структура проекта
 
-### 4. Core (Ядро) — `core/`
-Оркестрация и DI.
-- `app.py` — главный класс приложения
-- `di_container.py` — Dependency Injection Container
+```text
+speech-to-text/
+├── core/                  Application root и composition root
+├── presentation/          PyQt6, tray и индикатор записи
+├── application/           Use cases и оркестрация
+├── domain/                Бизнес-сущности и абстракции
+├── infrastructure/        Whisper, VAD, конфигурация и адаптеры ОС
+├── plugins/               Расширения приложения
+├── tests/                 Юнит-тесты и тесты компонентов
+├── main.py                Точка входа
+└── settings.yaml          Пользовательская конфигурация
+```
 
-## Dependency Rule
-Зависимости направлены **внутрь**:
+## Основные компоненты
 
+| Слой | Назначение | Основные файлы |
+|---|---|---|
+| Presentation | GUI, системный трей и индикатор записи | `presentation/gui/main_window.py`, `presentation/gui/tray_icon.py`, `presentation/overlays/recording_indicator.py` |
+| Core | Запуск приложения, DI-контейнер и режимы записи | `core/app.py`, `core/di_container.py`, `core/recorder.py` |
+| Application | Сценарии транскрибации, обработки и вставки текста | `application/services/app_service.py`, `application/use_cases/` |
+| Domain | Сущности, value objects, доменные события и порты | `domain/entities/`, `domain/value_objects/`, `domain/ports/`, `domain/events/` |
+| Infrastructure | Конкретные реализации внешних зависимостей | `infrastructure/adapters/`, `infrastructure/persistence/` |
 
-Infrastructure → Application → Domain ← Core
+## Поток обработки
 
-Домен **НЕ знает** о:
-- faster-whisper
-- Файловой системе
-- Буфере обмена
-- PyQt6
+```mermaid
+sequenceDiagram
+    participant Mic as Микрофон
+    participant Core as Core recorder
+    participant App as AppService
+    participant Whisper as Whisper adapter
+    participant Text as Text processor
+    participant OS as Clipboard / keyboard
 
-Всё через интерфейсы (ports).
+    Mic->>Core: Аудиопоток
+    Core->>App: Массив PCM
+    App->>Whisper: Transcribe
+    Whisper-->>App: TranscriptionResult
+    App->>Text: Обработка текста
+    Text-->>App: Результат или команда
+    App->>OS: Вставка текста
+```
 
-## Поток данных
+## Интеграция через порты
 
+Домен не импортирует Whisper, PyQt6, sounddevice или системный реестр. Вместо этого он определяет интерфейсы в `domain/ports/`:
 
-[Микрофон] → Recorder → [AudioBuffer]
-→ TranscribeUseCase → [TranscriptionResult]
-→ ProcessTextUseCase → [Context]
-→ InjectTextUseCase → [Активное окно]
-→ MetricsPort → [Статистика]
+- `TranscriberPort` - распознавание аудио;
+- `VADPort` - поиск голосовой активности;
+- `SpellCheckerPort` - проверка орфографии;
+- `TextInjectorPort` - вставка текста;
+- `ConfigPort` - чтение конфигурации;
+- `MetricsPort` - сохранение статистики;
+- `SoundNotificationPort` и `VisualNotificationPort` - уведомления.
 
+Конкретные реализации находятся в `infrastructure/adapters/` и `infrastructure/persistence/`. Связи создаются в `core/di_container.py`.
 
+## Правила изменения архитектуры
+
+1. Новая внешняя зависимость получает порт в `domain/ports/`.
+2. Конкретная реализация создаётся в `infrastructure/`.
+3. Бизнес-сценарий реализуется в `application/use_cases/`.
+4. Реализация регистрируется в `DIContainer`.
+5. GUI не содержит бизнес-логику обработки текста и распознавания.
 
 ## Тестирование
-- **Unit-тесты** — для каждого слоя (покрытие > 80%)
-- **Integration-тесты** — для взаимодействия слоёв
-- **E2E-тесты** — полный цикл от записи до вставки
 
-## Расширение
-Чтобы добавить новую функцию:
-1. Определить порт в `domain/ports/`
-2. Реализовать use case в `application/use_cases/`
-3. Создать адаптер в `infrastructure/adapters/`
-4. Зарегистрировать в `DIContainer`
-
-
+- `tests/unit/` - тесты домена, use cases, адаптеров и presentation-компонентов;
+- `tests/conftest.py` - общие mock-фикстуры;
+- CI запускает весь набор тестов на Windows через GitHub Actions.

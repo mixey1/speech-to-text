@@ -1,4 +1,4 @@
-# VoiceToChat
+# speech-to-text
 
 VoiceToChat - это настольное приложение для Windows, которое распознаёт речь с помощью faster-whisper, обрабатывает текст и вставляет его в активное окно.
 
