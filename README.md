@@ -49,17 +49,6 @@ pyinstaller build.spec
 
 Проект разделён на слои Domain, Application, Infrastructure и Core. Подробное описание — в [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Публикация репозитория
-
-Локальный Git-репозиторий уже подготовлен. После авторизации GitHub CLI публичный репозиторий можно создать и добавить remote без отправки коммита:
-
-```powershell
-gh auth login
-gh repo create speech-to-text-v1 --public --source . --remote origin
-```
-
-Команда не публикует коммиты сама по себе.
-
 ## Лицензия
 
 Проект распространяется по лицензии MIT. См. [LICENSE](LICENSE).
