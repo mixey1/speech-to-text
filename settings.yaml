@@ -1,0 +1,81 @@
+recording:
+  sample_rate: 16000
+  block_size: 512
+  speech_threshold: 0.2
+  silence_duration: 1.5
+  min_recording_seconds: 0.5
+  max_recording_seconds: 120
+  continuous_chunk_duration: 10.0
+whisper:
+  model_size: small
+  device: cpu
+  compute_type: int8
+  language: ru
+  beam_size: 5
+  domain_prompt: Aiogram, FastAPI,
+    LangChain, SQLAlchemy, PostgreSQL, Alembic, Docker, Pydantic, OpenAI, ChatGPT,
+    Telegram, Ozon, Python, SQL, API, ИИ.
+  vad_filter: true
+behavior:
+  paste_mode: insert
+  spellcheck_enabled: true
+  sound_notifications: true
+  visual_notifications: true
+  syntax_check_enabled: true
+hotkeys:
+  record: ctrl+alt+space
+  continuous: ctrl+shift+c
+  manual: ctrl+alt+r
+  stop_manual: ctrl+alt+space
+  mode_1: ctrl+alt+1
+  mode_2: ctrl+alt+2
+  mode_3: ctrl+alt+3
+  export_stats: ctrl+shift+e
+  exit: ctrl+q
+replacements:
+- pattern: \bточка\b
+  replacement: .
+- pattern: \bзапятая\b
+  replacement: ','
+- pattern: \bвопросительный знак\b
+  replacement: '?'
+- pattern: \bвосклицательный знак\b
+  replacement: '!'
+- pattern: \bнов[ао]й абза[цц]\b
+  replacement: '
+
+
+    '
+- pattern: \bтире\b
+  replacement: —
+- pattern: \bпункт\s+(\d+)\b
+  replacement: '\1. '
+- pattern: \bновая строка\b
+  replacement: '
+
+    '
+commands:
+  очистить:
+    action: clear
+  перенос строки:
+    action: newline
+  отмена:
+    action: cancel
+macros:
+  шаблон приветствия: Здравствуйте! Чем могу помочь?
+  шаблон прощания: Спасибо за обращение! Хорошего дня!
+bot_commands:
+  начать урок: /start_lesson
+  следующий вопрос: /next
+plugins:
+  enabled: true
+  directory: plugins
+stats:
+  enabled: true
+  export_path: stats/stats.json
+sync:
+  enabled: false
+  provider: local
+  cloud_path: ''
+autostart:
+  enabled: true
